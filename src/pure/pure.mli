@@ -23,6 +23,11 @@ end
 
 val rangemap : Command.t list -> Term.qident RangeMap.t
 
+
+(** [path_rangemap cmds] maps source ranges of module paths appearing in
+    [require]/[open] commands to the paths they denote. *)
+val path_rangemap : Command.t list -> Common.Path.t RangeMap.t
+
 (** Abstract representation of a tactic (proof item). *)
 module Tactic : sig
   type t
@@ -107,6 +112,11 @@ val find_sym : state -> Term.qident -> Term.sym option
     this before touching timed globals, otherwise they see whichever
     document was opened most recently. *)
 val restore_time : state -> unit
+
+(** [set_print_state st] installs [st] as the printer's signature state
+    so that subsequent [Print.sym_type] / [Print.term] calls produce
+    correctly qualified output. *)
+val set_print_state : state -> unit
 
 (** [set_initial_time ()] records the current imperative state as the rollback
     "time" for the [initial_state] function. This is only useful to initialise

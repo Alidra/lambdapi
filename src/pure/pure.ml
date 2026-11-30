@@ -44,6 +44,14 @@ let rangemap : Command.t list -> Term.qident RangeMap.t =
   in
   Syntax.fold_idents f RangeMap.empty
 
+let path_rangemap : Command.t list -> Common.Path.t RangeMap.t =
+  let f map ({elt; pos} : Syntax.p_path) =
+    match pos with
+    | Some pos -> RangeMap.add (interval_of_pos pos) elt map
+    | None -> map
+  in
+  Syntax.fold_paths f RangeMap.empty
+
 (** Representation of a single tactic (abstract). *)
 module Tactic = struct
   type t = Syntax.p_tactic
@@ -215,6 +223,12 @@ let find_sym : state -> Term.qident -> Term.sym option =
 let restore_time : state -> unit =
   fun (t, _) -> Time.restore t
 
+  (** [set_print_state st] installs [st] as the printer's signature state
+    so that subsequent [Print.sym_type] / [Print.term] calls produce
+    correctly qualified output. *)
+let set_print_state : state -> unit = fun (time, ss) ->
+  Time.restore time;
+  Print.sig_state := ss
 (* Equality tests, important for the incremental engine *)
 
 (* There are two kind of tests for equality:

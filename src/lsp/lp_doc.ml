@@ -39,9 +39,18 @@ type t = {
   mutable root  : Pure.state option; (* Only mutated after parsing. *)
   mutable final : Pure.state option; (* Only mutated after parsing. *)
   nodes : doc_node list;
+  (* [nodes] of the last parse-error-free check. A mid-edit text (a
+     partial tactic name, say) fails to parse, dropping the command
+     being edited from [nodes]; queries that need the cursor's command
+     (proof context for completion and hover) fall back to these.
+     Edits happen within a line, so line-based positions stay valid
+     until the next clean parse resyncs them. *)
+  good_nodes : doc_node list;
   (* severity is same as LSP specifications : https://git.io/JiGAB *)
   logs : ((int * string) * Pos.popt) list; (*((severity, message), location)*)
   map : Core.Term.qident RangeMap.t;
+    (* A map between the ranges of require/open modules and their paths. *)
+  module_path_map : Common.Path.t RangeMap.t;
 }
 
 let option_default o1 d =
@@ -182,8 +191,10 @@ let new_doc ~uri ~version ~text =
     root;
     final = root;
     nodes = [];
+    good_nodes = [];
     logs = logs;
     map = RangeMap.empty;
+    module_path_map = RangeMap.empty;
   }
 
 (* XXX: Save on close. *)
@@ -229,5 +240,15 @@ let check_text ~doc =
       diags @ [error_pos,1,error_msg,None]
   in
   let map = Pure.rangemap cmds in
-  let doc = { doc with nodes; final=Some(final); map; logs } in
+  let module_path_map = Pure.path_rangemap cmds in
+  let good_nodes =
+    match error with None -> nodes | Some _ -> doc.good_nodes in
+  let doc =
+    { doc with nodes
+    ; final=Some(final)
+    ; map
+    ; logs
+    ; module_path_map
+    ; good_nodes }
+  in
   doc, LSP.mk_diagnostics ~uri ~version diags
