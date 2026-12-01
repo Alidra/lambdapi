@@ -44,14 +44,6 @@ let rangemap : Command.t list -> Term.qident RangeMap.t =
   in
   Syntax.fold_idents f RangeMap.empty
 
-let path_rangemap : Command.t list -> Common.Path.t RangeMap.t =
-  let f map ({elt; pos} : Syntax.p_path) =
-    match pos with
-    | Some pos -> RangeMap.add (interval_of_pos pos) elt map
-    | None -> map
-  in
-  Syntax.fold_paths f RangeMap.empty
-
 (** Representation of a single tactic (abstract). *)
 module Tactic = struct
   type t = Syntax.p_tactic

@@ -50,7 +50,6 @@ type t = {
   logs : ((int * string) * Pos.popt) list; (*((severity, message), location)*)
   map : Core.Term.qident RangeMap.t;
     (* A map between the ranges of require/open modules and their paths. *)
-  module_path_map : Common.Path.t RangeMap.t;
 }
 
 let option_default o1 d =
@@ -194,7 +193,6 @@ let new_doc ~uri ~version ~text =
     good_nodes = [];
     logs = logs;
     map = RangeMap.empty;
-    module_path_map = RangeMap.empty;
   }
 
 (* XXX: Save on close. *)
@@ -240,7 +238,6 @@ let check_text ~doc =
       diags @ [error_pos,1,error_msg,None]
   in
   let map = Pure.rangemap cmds in
-  let module_path_map = Pure.path_rangemap cmds in
   let good_nodes =
     match error with None -> nodes | Some _ -> doc.good_nodes in
   let doc =
@@ -248,7 +245,6 @@ let check_text ~doc =
     ; final=Some(final)
     ; map
     ; logs
-    ; module_path_map
     ; good_nodes }
   in
   doc, LSP.mk_diagnostics ~uri ~version diags
