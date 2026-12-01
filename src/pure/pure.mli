@@ -10,7 +10,7 @@ module Command : sig
   type t
   val equal : t -> t -> bool
   val get_pos : t -> Pos.popt
-  (** [get_ast c] returns the parser-level AST payload of command [c],
+  (** [get_ast_command c] returns the parser-level AST payload of command [c],
       without its source location. so clients (LSP, MCP, …) can
       pattern-match on declaration forms (e.g. to build outlines). *)
   val get_ast_command : t -> Parsing.Syntax.p_command_aux

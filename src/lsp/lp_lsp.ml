@@ -484,9 +484,9 @@ let tactic_completions : completion_entry list = [
   };
 
   { name = "assumption"
-  ; detail = "close goal by an hypothesis"
+  ; detail = "close goal by a hypothesis"
   ; documentation =
-    "Proves the current goal if it is (an instance of) an hypothesis."
+    "Proves the current goal if it is (an instance of) a hypothesis."
   ; snippet =
     "assumption"
   };
