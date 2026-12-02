@@ -9,6 +9,10 @@
 (require 'lambdapi-vars)
 (require 'eglot)
 
+
+
+
+
 ;; Silence warnings
 (defvar company-backends nil)
 (declare-function company-math-symbols-unicode "ext:company-math.el" t t)
